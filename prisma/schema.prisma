@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum PortfolioMediaType {
+  IMAGE
+  VIDEO
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+}
+
+type DemoSwatch {
+  name      String
+  hex       String
+  tintColor String
+}
+
+model SiteSettings {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  key            String   @unique @default("singleton")
+  heroHeadline   String
+  heroSubtitle   String
+  marqueeText    String
+  heroVideoUrl   String   @default("")
+  heroPosterUrl  String
+  beforeImageUrl String
+  afterImageUrl  String
+  beforeLabel    String   @default("قبل (تصوير موبايل)")
+  afterLabel     String   @default("بعد Infinity")
+  whatsapp       String
+  phone          String
+  instagram      String
+  facebook       String   @default("")
+  updatedAt      DateTime @updatedAt
+}
+
+model ServiceItem {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  tag         String   @default("")
+  badge       String   @default("")
+  imageUrl    String
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+}
+
+model DemoItem {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  roomKey     String
+  roomLabel   String
+  title       String
+  tag         String       @default("")
+  description String
+  price       String
+  imageUrl    String
+  swatches    DemoSwatch[]
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([order])
+  @@index([roomKey])
+}
+
+model PortfolioItem {
+  id            String             @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  category      String
+  categoryLabel String             @default("")
+  description   String
+  mediaType     PortfolioMediaType @default(IMAGE)
+  mediaUrl      String
+  thumbnailUrl  String             @default("")
+  featured      Boolean            @default(false)
+  order         Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([category, order])
+  @@index([order])
+}
+
+model PackageItem {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  tierLabel  String   @default("")
+  features   String[]
+  isFeatured Boolean  @default(false)
+  badgeText  String   @default("الأكثر طلباً")
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Lead {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  showroom    String
+  phone       String
+  packageName String     @default("")
+  message     String     @default("")
+  status      LeadStatus @default(NEW)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
